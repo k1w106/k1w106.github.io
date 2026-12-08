@@ -44,6 +44,7 @@ Java.perform(function () {
   console.log('Build.TAGS = ' + Java.use('android.os.Build').TAGS.value);
 });
 ```
+
 ![](../images/MAS-Crackmes/img5.png)
 
 The value does not contain `test-keys` so returning `false`. The reason is I use the standard `AVD` and `Build.TAGS` key is `dev-keys` in default.
