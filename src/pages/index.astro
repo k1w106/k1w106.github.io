@@ -1,79 +1,50 @@
 ---
-import Button from '@/components/common/Button.astro';
-import FallingLeaves from '@/components/effects/FallingLeaves.astro';
-import FallingPetals from '@/components/effects/FallingPetals.astro';
-import FallingSnow from '@/components/effects/FallingSnow.astro';
-import HeatShimmer from '@/components/effects/HeatShimmer.astro';
+import { getCollection } from 'astro:content';
 import Layout from '@/components/layout/Layout.astro';
-import Icon from '@/components/common/Icon.astro';
-import InstantPhoto from '@/components/common/InstantPhoto.astro';
+import Lede from '@/components/common/Lede.astro';
 import PageHero from '@/components/common/PageHero.astro';
-import Sunlight from '@/components/effects/Sunlight.astro';
-import portrait from '@/assets/home/portrait.jpg';
-import { getIcon } from '@/lib/icons';
+import PostCard from '@/components/posts/PostCard.astro';
 import { withBase } from '@/lib/paths';
-import { AUTHOR_NAME, GITHUB_URL, JOB_TITLE, LINKEDIN_URL, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { BLOG_DESCRIPTION, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
-const personSchema = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: AUTHOR_NAME,
-  jobTitle: JOB_TITLE,
-  url: new URL(withBase('/'), Astro.site).toString(),
-  sameAs: [GITHUB_URL, LINKEDIN_URL].filter(Boolean),
-}).replace(/</g, '\\u003c');
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
 <Layout title={SITE_NAME} description={SITE_DESCRIPTION} canonicalPath="/">
-  <script type="application/ld+json" is:inline set:html={personSchema}></script>
-  <FallingLeaves />
-  <FallingSnow />
-  <FallingPetals />
-  <Sunlight />
-  <HeatShimmer>
-    <main class="content-shell">
-      <PageHero title="Home" hideTitle>
-        <div
-          class:list={[
-            'flex',
-            'items-center',
-            'justify-between',
-            'gap-12',
-            'max-md:flex-col',
-            'max-md:items-start',
-            'max-md:gap-8',
-          ]}
-        >
-          <div class="flex flex-col items-start gap-8">
-            <div class="flex flex-wrap gap-4">
-              <Button href={withBase('/blog/')}>
-                Read the blog
-                <Icon icon={getIcon('arrow-right')} />
-              </Button>
-            </div>
-          </div>
-          <InstantPhoto
-            src={portrait}
-            alt="A tabby cat with wide golden eyes looking straight at the camera"
-            caption="Mobile Researcher"
-            loading="eager"
-            class:list={['w-full', 'max-w-72', 'sm:max-w-96', 'md:max-w-72', 'max-md:self-center', 'shrink-0']}
-          />
-        </div>
-      </PageHero>
+  <main class="content-shell">
+    <PageHero title="Blog" hideTitle>
+      <Lede>{BLOG_DESCRIPTION}</Lede>
+      <a class="tags-link" href={withBase('/tags/')}>
+        Browse by tag <span aria-hidden="true">→</span>
+      </a>
+    </PageHero>
 
-      <section class="section" aria-label="About">
-        <div class="flex-column justify-center w-full mt-10"></div>
-      </section>
-    </main>
-  </HeatShimmer>
+    <section class="section" aria-label="Blog posts">
+      {posts.length === 0 ? (
+        <p class="text-muted">No posts yet, check back soon.</p>
+      ) : (
+        <div class="grid gap-8">
+          {posts.map((post, index) => (
+            <PostCard post={post} latest={index === 0} />
+          ))}
+        </div>
+      )}
+    </section>
+  </main>
 </Layout>
 
 <style>
   @reference "@/styles/global.css";
 
-  .about-prose p {
-    @apply mb-[1.2rem] font-heading text-[1.3rem] leading-[1.75] last:mb-0;
-    color: color-mix(in srgb, var(--ink) 82%, var(--muted));
+  .tags-link {
+    @apply inline-flex min-h-[2.6rem] items-center gap-2 border-2 border-ink bg-bg-elevated px-[1.1rem] py-[0.6rem];
+    @apply font-heading text-[0.9rem] font-semibold text-ink shadow-[3px_3px_0_0_var(--ink)];
+    @apply transition-[translate,box-shadow,background-color,color] duration-120 ease-[ease];
+  }
+
+  .tags-link:hover {
+    @apply translate-x-[1px] translate-y-[1px] bg-accent text-bg shadow-[2px_2px_0_0_var(--ink)];
   }
 </style>
