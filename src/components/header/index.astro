@@ -11,11 +11,6 @@ import ThemeToggle from './ThemeToggle.astro';
 const currentPath = withoutBase(Astro.url.pathname);
 const navMenuItems = [
   {
-    href: withBase('/'),
-    title: 'Home',
-    current: currentPath === '/',
-  },
-  {
     href: withBase('/blog/'),
     title: 'Blog',
     current: currentPath.startsWith('/blog') || currentPath.startsWith('/tags'),
